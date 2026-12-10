@@ -1,0 +1,11 @@
+---
+description: DocVault TypeScript RAG invariants (multi-tenancy, versioning, table-aware RAG, hard delete)
+globs: ["apps/**/*.ts", "apps/**/*.tsx", "db/**/*.sql"]
+---
+
+- Enforce `user_id` scoping from verified JWT middleware (`req.userId`) in every SQL query and file path.
+- Never post-filter vector search results in TypeScript; always apply `WHERE d.user_id = $1 AND d.is_active = true` inside SQL CTEs before `LIMIT`.
+- Keep document version replacement atomic inside `withTransaction`.
+- Never split Markdown tables mid-row during chunking; repeat header rows if splitting oversized tables.
+- Always validate `[n]` citations against retrieved chunks and abstain when evidence is insufficient.
+- Keep all secrets out of the repository; read configuration only from `apps/api/src/config/env.ts`.
